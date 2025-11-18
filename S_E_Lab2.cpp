@@ -5,30 +5,39 @@
 using namespace std;
 
 
-double inputDouble(const string& text)
+double inputDouble(const char* text)
 {
     double value;
+
     cout << text;
+
     while (!(cin >> value))
     {
         cout << "[Error] Enter a number: ";
         cin.clear();
         cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        cout << text;
     }
+
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
     return value;
 }
 
-
-int inputInt(const string& text)
+int inputInt(const char* text)
 {
     int value;
+
     cout << text;
+
     while (!(cin >> value))
     {
         cout << "[Error] Enter an integer: ";
         cin.clear();
         cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        cout << text;
     }
+
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
     return value;
 }
 
