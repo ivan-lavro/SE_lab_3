@@ -1,117 +1,156 @@
 #include <iostream>
 #include <limits>
+#include <stdexcept>
 #include <conio.h>
 using namespace std;
 
-// enter screen
 
-int main() {
+double inputDouble(const string& text)
+{
+    double value;
+    cout << text;
+    while (!(cin >> value))
+    {
+        cout << "[Error] Enter a number: ";
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+    }
+    return value;
+}
+
+
+int inputInt(const string& text)
+{
+    int value;
+    cout << text;
+    while (!(cin >> value))
+    {
+        cout << "[Error] Enter an integer: ";
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+    }
+    return value;
+}
+
+
+void checkN(int n)
+{
+    if (n <= 4)
+        throw invalid_argument("n must be > 4");
+}
+
+
+void checkRange(double a, double b, double step)
+{
+    if (b <= a) throw invalid_argument("b must be > a");
+    if (step <= 0) throw invalid_argument("step must be > 0");
+}
+
+
+double calculateExpression(double x, int n)
+{
+    checkN(n);
+
+    if (x < -1)
+    {
+        double sum = 0;
+        for (int i = 0; i <= n - 4; i++)
+            sum += (i + x * x);
+
+        return sum - 3 * x * x * x;
+    }
+    else
+    {
+        double product = 1;
+        for (int j = 1; j <= n; j++)
+        {
+            double innerSum = 0;
+            for (int i = 1; i <= n - 4; i++)
+                innerSum += (2 * i + (i - 4.0) / (8.0 + j * j));
+
+            product *= innerSum;
+        }
+        return 6 - product;
+    }
+}
+
+
+void calculateRange(double a, double b, double step, int n)
+{
+    checkRange(a, b, step);
+    checkN(n);
+
+    cout << "\n  x\t   y\n";
+    cout << "---------------------\n";
+
+    for (double x = a; x <= b; x += step)
+    {
+        double y = calculateExpression(x, n);
+        cout << x << "\t" << y << "\n";
+    }
+}
+
+int main()
+{
     cout << "==============================\n";
-    cout << "     Function Calculator   \n";
+    cout << "     Function Calculator      \n";
     cout << "==============================\n";
     cout << "Press any key to start...\n";
     _getch();
 
-    int choice; 
+    int choice;
 
-    // menu
-
-    do {
-        cout << " \n";
-        cout << " \n";
-        cout << "==============================\n";
-        cout << "     Function Calculator   \n";
-        cout << "==============================\n";
+    do
+    {
+        cout << "\n==============================\n";
         cout << "1. Calculate function\n";
         cout << "2. Help\n";
         cout << "3. Exit\n";
         cout << "Select option: ";
 
         cin >> choice;
-        if (cin.fail() || cin.peek() != '\n') {
-            cout << " \n";
-            cout << "===[Error] Invalid option.===\n";
+
+        if (cin.fail())
+        {
             cin.clear();
             cin.ignore(numeric_limits<streamsize>::max(), '\n');
-            continue;
-        }
-
-        // if input was not a number
-        if (cin.fail()) {
             cout << "[Error] Invalid option.\n";
-            cin.clear();
-            cin.ignore(numeric_limits<streamsize>::max(), '\n');
             continue;
         }
 
-        // menu functions
-        switch (choice) {
-        case 1: {
-            double a, b, step;
-            int n;
+        if (choice == 1)
+        {
+            try
+            {
+                double a = inputDouble("Enter start of range (a): ");
 
-            // --- inputs and checking ---
-            cout << "==========================\n";
-            cout << "Enter start of range (a): ";
-            while (!(cin >> a)) {
-                cout << "Error! Enter a number: ";
-                cin.clear();
-                cin.ignore(10000, '\n');
+                double b;
+                do {
+                    b = inputDouble("Enter end of range (b > a): ");
+                    if (b <= a) cout << "[Error] b must be greater than a.\n";
+                } while (b <= a);
+
+                double step;
+                do {
+                    step = inputDouble("Enter step (>0): ");
+                    if (step <= 0) cout << "[Error] step must be greater than 0.\n";
+                } while (step <= 0);
+
+                int n;
+                do {
+                    n = inputInt("Enter n (>4): ");
+                    if (n <= 4) cout << "[Error] n must be > 4.\n";
+                } while (n <= 4);
+
+                calculateRange(a, b, step, n);
             }
-
-            cout << "Enter end of range (b > a): ";
-            while (!(cin >> b) || b <= a) {
-                cout << "Error! b must be greater than a: ";
-                cin.clear();
-                cin.ignore(10000, '\n');
+            catch (exception& e)
+            {
+                cout << "[Exception] " << e.what() << "\n";
             }
-
-            cout << "Enter step (must be greater than 0): ";
-            while (!(cin >> step) || step <= 0) {
-                cout << "Error! step must be greater than 0: ";
-                cin.clear();
-                cin.ignore(10000, '\n');
-            }
-
-            cout << "Enter n (>4): ";
-            while (!(cin >> n) || n <= 4) {
-                cout << "Error! n must be greater than 4: ";
-                cin.clear();
-                cin.ignore(10000, '\n');
-            }
-
-            // --- main function ---
-            cout << "\n  x\t   y\n";
-            cout << "-----------------\n";
-
-            for (double x = a; x <= b; x += step) {
-                double y;
-
-                if (x < -1) {
-                    double sum = 0;
-                    for (int i = 0; i <= n - 4; i++) {
-                        sum += (i + x * x);
-                    }
-                    y = sum - 3 * x * x * x;
-                }
-                else {
-                    double product = 1;
-                    for (int j = 1; j <= n; j++) {
-                        double innerSum = 0;
-                        for (int i = 1; i <= n - 4; i++) {
-                            innerSum += (2 * i + (i - 4.0) / (8.0 + j * j));
-                        }
-                        product *= innerSum;
-                    }
-                    y = 6 - product;
-                }
-
-                cout << x << "\t" << y << "\n";
-            }
-            break;
         }
-
-        case 2:
+        else if (choice == 2)
+        {
             cout << "\n===================== Help ===============================\n";
             cout << "This program calculates a piecewise function y(x, n):\n\n";
             cout << "If x < -1:\n";
@@ -123,21 +162,17 @@ int main() {
             cout << "   - step : increment for x (>0)\n";
             cout << "   - n : must be greater than 4\n";
             cout << "============================================================\n\n";
-            break;
-
-        case 3:
-            cout << "Exiting program...\n";
-            break;
-
-        default:
+        }
+        else if (choice == 3)
+        {
+            cout << "Exiting...\n";
+        }
+        else
+        {
             cout << "[Error] Invalid option.\n";
-            break;
         }
 
     } while (choice != 3);
 
     return 0;
 }
-//test 0.1
-//test 0.2
-//test 0.3
